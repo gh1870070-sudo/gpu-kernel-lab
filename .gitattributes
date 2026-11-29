@@ -1,0 +1,25 @@
+# Normalize text files across platforms
+* text=auto eol=lf
+
+# Source code
+*.cu text
+*.cuh text
+*.cpp text
+*.h text
+*.hpp text
+*.py text
+
+# Documentation and configuration
+*.md text
+*.txt text
+*.toml text
+*.json text
+*.yaml text
+*.yml text
+*.sh text
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

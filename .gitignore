@@ -221,3 +221,81 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# ==================================================
+# GPU Kernel Lab - Project-specific ignore rules
+# ==================================================
+
+# CUDA / C++ build artifacts
+build/
+_build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dll
+*.dylib
+*.exe
+*.cubin
+*.fatbin
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+
+# GPU compiler caches
+.triton/
+.tilelang/
+.cache/
+torch_extensions/
+
+# GPU profiling artifacts
+*.ncu-rep
+*.nsys-rep
+*.qdrep
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Temporary benchmark outputs
+results/tmp/
+results/local/
+logs/
+tmp/
+*.log
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+.ssh/
+*.pem
+*.key
+id_ed25519
+id_rsa
+credentials.json
+secrets.json
