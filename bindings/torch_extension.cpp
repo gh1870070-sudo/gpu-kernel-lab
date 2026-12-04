@@ -100,4 +100,13 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
             );
         }
     );
+
+    m.def(
+        "gemm_register_tiled",
+        [](const torch::Tensor& A, const torch::Tensor& B) {
+            return gkl::run_gemm(
+                A, B, gkl::launch_gemm_register_tiled
+            );
+        }
+    );
 }
