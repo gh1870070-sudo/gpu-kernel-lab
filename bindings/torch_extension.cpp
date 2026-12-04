@@ -1,3 +1,4 @@
+
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAStream.h>
@@ -7,11 +8,13 @@
 
 namespace gkl {
 
-torch::Tensor gemm_naive(
+using GemmLauncher = decltype(&launch_gemm_naive);
+
+torch::Tensor run_gemm(
     const torch::Tensor& A,
-    const torch::Tensor& B
+    const torch::Tensor& B,
+    GemmLauncher launcher
 ) {
-    // Validate device placement.
     TORCH_CHECK(
         A.is_cuda() && B.is_cuda(),
         "Inputs must be CUDA tensors"
@@ -22,14 +25,12 @@ torch::Tensor gemm_naive(
         "Inputs must be on the same CUDA device"
     );
 
-    // Validate data types.
     TORCH_CHECK(
         A.scalar_type() == at::kFloat &&
         B.scalar_type() == at::kFloat,
-        "Naive GEMM only supports float32 tensors"
+        "GEMM only supports float32 tensors"
     );
 
-    // Validate matrix dimensions.
     TORCH_CHECK(
         A.dim() == 2 && B.dim() == 2,
         "Inputs must be 2-dimensional tensors"
@@ -40,13 +41,11 @@ torch::Tensor gemm_naive(
         "Incompatible matrix dimensions"
     );
 
-    // Validate memory layout.
     TORCH_CHECK(
         A.is_contiguous() && B.is_contiguous(),
         "Inputs must be contiguous"
     );
 
-    // This implementation is forward-only.
     TORCH_CHECK(
         !A.requires_grad() && !B.requires_grad(),
         "Autograd is not supported"
@@ -61,23 +60,18 @@ torch::Tensor gemm_naive(
         "GEMM dimensions must be positive"
     );
 
-    // Switch to the device on which the inputs reside.
     const c10::cuda::CUDAGuard device_guard(A.device());
 
-    // Allocate the output tensor using PyTorch.
     auto C = torch::empty({M, N}, A.options());
 
-    // Use PyTorch's current CUDA stream.
-    cudaStream_t stream = c10::cuda::getCurrentCUDAStream(A.get_device()).stream();
+    cudaStream_t stream =
+        c10::cuda::getCurrentCUDAStream(A.get_device()).stream();
 
-    // Launch the custom CUDA kernel.
-    launch_gemm_naive(
+    launcher(
         A.data_ptr<float>(),
         B.data_ptr<float>(),
         C.data_ptr<float>(),
-        M,
-        N,
-        K,
+        M, N, K,
         stream
     );
 
@@ -91,7 +85,19 @@ torch::Tensor gemm_naive(
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def(
         "gemm_naive",
-        &gkl::gemm_naive,
-        "Naive FP32 CUDA GEMM (forward only)"
+        [](const torch::Tensor& A, const torch::Tensor& B) {
+            return gkl::run_gemm(
+                A, B, gkl::launch_gemm_naive
+            );
+        }
+    );
+
+    m.def(
+        "gemm_tiled",
+        [](const torch::Tensor& A, const torch::Tensor& B) {
+            return gkl::run_gemm(
+                A, B, gkl::launch_gemm_tiled
+            );
+        }
     );
 }
