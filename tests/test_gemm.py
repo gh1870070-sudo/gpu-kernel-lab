@@ -68,7 +68,7 @@ def test_gemm_naive_correctness(gemm, M, N, K):
 
 
 @requires_cuda
-def test_gemm_naive_known_values():
+def test_gemm_naive_known_values(gemm):
     A = torch.tensor(
         [[1.0, 2.0], [3.0, 4.0]],
         device="cuda",
@@ -90,7 +90,7 @@ def test_gemm_naive_known_values():
 
 
 @requires_cuda
-def test_gemm_naive_zero_values():
+def test_gemm_naive_zero_values(gemm):
     A = torch.zeros(
         (32, 64),
         device="cuda",
@@ -109,7 +109,7 @@ def test_gemm_naive_zero_values():
     torch.testing.assert_close(actual, expected)
 
 
-def test_gemm_naive_rejects_cpu_inputs():
+def test_gemm_naive_rejects_cpu_inputs(gemm):
     A = torch.randn(4, 4)
     B = torch.randn(4, 4)
 

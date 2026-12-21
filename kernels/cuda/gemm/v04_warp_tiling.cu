@@ -1,5 +1,5 @@
 #include "gemm.h"
-#include <cuda_runtime>
+#include <cuda_runtime.h>
 
 namespace gkl {
 
