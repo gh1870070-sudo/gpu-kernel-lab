@@ -25,6 +25,28 @@ memory and reuse them during computation.
 The main goal is to reduce redundant global memory
 accesses through data reuse.
 
+
+## V03 - Register Tiling
+
+Each thread block computes a 64 x 64 output tile.
+Each thread computes a 4 x 4 register tile using
+outer-product accumulation.
+
+- Block tile: 64 x 64
+- K tile: 16
+- Thread tile: 4 x 4
+- Cooperative shared memory loading
+- Register-level data reuse
+- Loop unrolling
+
+This implementation improves data reuse between
+shared memory and registers while increasing
+instruction-level parallelism.
+
+The main trade-off is increased register usage.
+Performance depends on register pressure, occupancy,
+and matrix dimensions.
+
 ## Performance
 
 Pending GPU benchmarking.

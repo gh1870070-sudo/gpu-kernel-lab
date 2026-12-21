@@ -20,6 +20,7 @@ def _load_extension():
             str(PROJECT_ROOT / "bindings" / "torch_extension.cpp"),
             str(GEMM_SOURCE_DIR / "v01_naive.cu"),
             str(GEMM_SOURCE_DIR / "v02_shared_memory.cu"),
+            str(GEMM_SOURCE_DIR / "v03_register_tiling.cu"),
         ],
         extra_include_paths=[str(GEMM_SOURCE_DIR)],
         extra_cflags=["-O3"],
@@ -41,3 +42,6 @@ def gemm_naive(A, B):
 
 def gemm_tiled(A, B):
     return _run_gemm(A, B, "gemm_tiled")
+
+def gemm_register_tiled(A, B):
+    return _run_gemm(A, B, "gemm_register_tiled")

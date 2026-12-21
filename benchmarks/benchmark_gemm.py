@@ -1,7 +1,7 @@
 
 import torch
 
-from gpu_kernel_lab import gemm_naive, gemm_tiled
+from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled
 from .utils import benchmark
 
 
@@ -30,6 +30,7 @@ def main():
         "PyTorch": torch.mm,
         "V01": gemm_naive,
         "V02": gemm_tiled,
+        "v03": gemm_register_tiled,
     }
 
     for M, N, K in SHAPES:
