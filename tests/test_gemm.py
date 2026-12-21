@@ -2,7 +2,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from gpu_kernel_lab import gemm_naive
+from gpu_kernel_lab import gemm_naive, gemm_tiled
 
 
 requires_cuda = pytest.mark.skipif(
@@ -10,6 +10,12 @@ requires_cuda = pytest.mark.skipif(
     reason="CUDA is not available",
 )
 
+@pytest.fixture(
+    params=[gemm_naive, gemm_tiled],
+    ids=["v01", "v02"],
+)
+def gemm(request):
+    return request.param
 
 @requires_cuda
 @pytest.mark.parametrize(
@@ -25,7 +31,7 @@ requires_cuda = pytest.mark.skipif(
         (256, 256, 256),
     ],
 )
-def test_gemm_naive_correctness(M, N, K):
+def test_gemm_naive_correctness(gemm, M, N, K):
     generator = torch.Generator().manual_seed(42)
 
     A_cpu = torch.randn(
@@ -109,7 +115,7 @@ def test_gemm_naive_rejects_cpu_inputs():
     B = torch.randn(4, 4)
 
     with pytest.raises(ValueError, match="CUDA tensors"):
-        gemm_naive(A, B)
+        gemm(A, B)
 
 
 @requires_cuda
@@ -123,7 +129,7 @@ def test_gemm_naive_rejects_cpu_inputs():
         ("empty", "positive"),
     ],
 )
-def test_gemm_naive_invalid_inputs(case, error_message):
+def test_gemm_naive_invalid_inputs(gemm, case, error_message):
     A = torch.ones(
         (5, 7),
         device="cuda",
@@ -152,4 +158,4 @@ def test_gemm_naive_invalid_inputs(case, error_message):
         A = torch.empty((0, 7), device="cuda")
 
     with pytest.raises(RuntimeError, match=error_message):
-        gemm_naive(A, B)
+        gemm(A, B)

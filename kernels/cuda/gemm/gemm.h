@@ -15,4 +15,14 @@ void launch_gemm_naive(
     cudaStream_t stream
 );
 
+void launch_gemm_tiled(
+    const float* A,
+    const float* B,
+    float* C,
+    std::int64_t M,
+    std::int64_t N,
+    std::int64_t K,
+    cudaStream_t stream
+);
+
 } // namespace gkl

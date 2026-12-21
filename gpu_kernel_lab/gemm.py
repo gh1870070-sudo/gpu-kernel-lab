@@ -19,6 +19,7 @@ def _load_extension():
         sources=[
             str(PROJECT_ROOT / "bindings" / "torch_extension.cpp"),
             str(GEMM_SOURCE_DIR / "v01_naive.cu"),
+            str(GEMM_SOURCE_DIR / "v02_shared_memory.cu"),
         ],
         extra_include_paths=[str(GEMM_SOURCE_DIR)],
         extra_cflags=["-O3"],
@@ -27,24 +28,16 @@ def _load_extension():
     )
 
 
-def gemm_naive(A, B):
-    """Compute C = A @ B using a naive CUDA GEMM kernel.
-
-    Args:
-        A: Contiguous CUDA float32 tensor of shape (M, K).
-        B: Contiguous CUDA float32 tensor of shape (K, N).
-
-    Returns:
-        CUDA float32 tensor of shape (M, N).
-
-    Notes:
-        This implementation supports forward execution only.
-        All matrix dimensions must be positive.
-    """
-
+def _run_gemm(A, B, name):
     if not A.is_cuda or not B.is_cuda:
         raise ValueError("Inputs must be CUDA tensors")
 
-    extension = _load_extension()
+    return getattr(_load_extension(), name)(A, B)
 
-    return extension.gemm_naive(A, B)
+
+def gemm_naive(A, B):
+    return _run_gemm(A, B, "gemm_naive")
+
+
+def gemm_tiled(A, B):
+    return _run_gemm(A, B, "gemm_tiled")
