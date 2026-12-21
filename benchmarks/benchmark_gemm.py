@@ -1,7 +1,7 @@
 
 import torch
 
-from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled
+from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled
 from .utils import benchmark
 
 
@@ -31,6 +31,7 @@ def main():
         "V01": gemm_naive,
         "V02": gemm_tiled,
         "v03": gemm_register_tiled,
+        "v04": gemm_warp_tiled,
     }
 
     for M, N, K in SHAPES:

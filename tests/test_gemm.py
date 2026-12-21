@@ -2,8 +2,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled
-
+from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled
 
 requires_cuda = pytest.mark.skipif(
     not torch.cuda.is_available(),
@@ -11,8 +10,8 @@ requires_cuda = pytest.mark.skipif(
 )
 
 @pytest.fixture(
-    params=[gemm_naive, gemm_tiled, gemm_register_tiled],
-    ids=["v01", "v02", "v03"],
+    params=[gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled],
+    ids=["v01", "v02", "v03", "v04"],
 )
 def gemm(request):
     return request.param
@@ -69,7 +68,7 @@ def test_gemm_naive_correctness(gemm, M, N, K):
 
 
 @requires_cuda
-def test_gemm_naive_known_values():
+def test_gemm_naive_known_values(gemm):
     A = torch.tensor(
         [[1.0, 2.0], [3.0, 4.0]],
         device="cuda",
@@ -91,7 +90,7 @@ def test_gemm_naive_known_values():
 
 
 @requires_cuda
-def test_gemm_naive_zero_values():
+def test_gemm_naive_zero_values(gemm):
     A = torch.zeros(
         (32, 64),
         device="cuda",
@@ -110,7 +109,7 @@ def test_gemm_naive_zero_values():
     torch.testing.assert_close(actual, expected)
 
 
-def test_gemm_naive_rejects_cpu_inputs():
+def test_gemm_naive_rejects_cpu_inputs(gemm):
     A = torch.randn(4, 4)
     B = torch.randn(4, 4)
 

@@ -47,6 +47,67 @@ The main trade-off is increased register usage.
 Performance depends on register pressure, occupancy,
 and matrix dimensions.
 
+
+## V04 - Warp Tiling
+
+Each thread block computes a 32 x 32 output tile
+using four warps.
+
+Each warp computes a 16 x 16 output tile, and each
+thread computes eight output elements.
+
+- Block tile: 32 x 32
+- Warp tile: 16 x 16
+- K tile: 16
+- Threads per block: 128
+- Eight output elements per thread
+- FP32 computation and accumulation
+
+This implementation uses explicit warp and lane
+mapping to organize computation and reuse data
+in registers.
+
+
 ## Performance
 
-Pending GPU benchmarking.
+### Experimental Setup
+
+- GPU: NVIDIA GeForce RTX 4090
+- CUDA: 12.8
+- PyTorch: 2.6.0a0+ecf3bae40a.nv25.01
+- Precision: FP32
+- Warmup: 10
+- Iterations: 20
+- Repeats: 5
+- Correctness: 64 tests passed
+
+### GEMM Throughput
+
+All results are measured in TFLOPS.
+
+| Matrix Shape (M, N, K) | PyTorch | V01 | V02 | V03 | V04 |
+|---|---:|---:|---:|---:|---:|
+| 128, 128, 128 | 0.400 | 0.341 | 0.337 | 0.337 | 0.341 |
+| 512, 512, 512 | 13.273 | 4.002 | 5.813 | 6.739 | 8.470 |
+| 1024, 1024, 1024 | 48.045 | 4.961 | 6.445 | 18.876 | 15.733 |
+| 2048, 2048, 2048 | 55.034 | 5.383 | 7.059 | 22.186 | 16.431 |
+| 513, 1027, 769 | 18.999 | 4.232 | 5.693 | 9.505 | 11.723 |
+| 1, 4096, 4096 | 1.772 | 0.249 | 0.318 | 0.133 | 0.195 |
+| 32, 4096, 4096 | 34.599 | 4.428 | 6.021 | 3.891 | 5.777 |
+
+### Observations
+
+- Shared memory tiling improves performance over
+  the naive implementation for most matrix shapes.
+- Register tiling achieves a maximum throughput
+  of 22.186 TFLOPS and a 4.12x speedup over V01.
+- Warp tiling performs better for some medium-sized
+  and irregular matrices.
+- Large block tiles are inefficient for matrices
+  with a small M dimension due to unused output
+  rows and redundant computation.
+- No single implementation is optimal for every
+  matrix shape.
+
+The complete benchmark output is available in
+[results/gemm_benchmark.txt](../results/gemm_benchmark.txt).

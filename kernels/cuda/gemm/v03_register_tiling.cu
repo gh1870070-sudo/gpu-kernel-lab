@@ -1,4 +1,3 @@
-
 #include "gemm.h"
 #include <cuda_runtime.h>
 
