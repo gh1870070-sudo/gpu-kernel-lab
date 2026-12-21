@@ -47,6 +47,26 @@ The main trade-off is increased register usage.
 Performance depends on register pressure, occupancy,
 and matrix dimensions.
 
+
+## V04 - Warp Tiling
+
+Each thread block computes a 32 x 32 output tile
+using four warps.
+
+Each warp computes a 16 x 16 output tile, and each
+thread computes eight output elements.
+
+- Block tile: 32 x 32
+- Warp tile: 16 x 16
+- K tile: 16
+- Threads per block: 128
+- Eight output elements per thread
+- FP32 computation and accumulation
+
+This implementation uses explicit warp and lane
+mapping to organize computation and reuse data
+in registers.
+
 ## Performance
 
 Pending GPU benchmarking.

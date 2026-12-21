@@ -21,6 +21,7 @@ def _load_extension():
             str(GEMM_SOURCE_DIR / "v01_naive.cu"),
             str(GEMM_SOURCE_DIR / "v02_shared_memory.cu"),
             str(GEMM_SOURCE_DIR / "v03_register_tiling.cu"),
+            str(GEMM_SOURCE_DIR / "v04_warp_tiling.cu"),
         ],
         extra_include_paths=[str(GEMM_SOURCE_DIR)],
         extra_cflags=["-O3"],
@@ -35,13 +36,14 @@ def _run_gemm(A, B, name):
 
     return getattr(_load_extension(), name)(A, B)
 
-
 def gemm_naive(A, B):
     return _run_gemm(A, B, "gemm_naive")
-
 
 def gemm_tiled(A, B):
     return _run_gemm(A, B, "gemm_tiled")
 
 def gemm_register_tiled(A, B):
     return _run_gemm(A, B, "gemm_register_tiled")
+
+def gemm_warp_tiled(A, B):
+    return _run_gemm(A, B, "gemm_warp_tiled")

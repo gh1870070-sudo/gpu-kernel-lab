@@ -1,4 +1,3 @@
-
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAStream.h>
@@ -106,6 +105,15 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
         [](const torch::Tensor& A, const torch::Tensor& B) {
             return gkl::run_gemm(
                 A, B, gkl::launch_gemm_register_tiled
+            );
+        }
+    );
+
+    m.def(
+        "gemm_warp_tiled",
+        [](const torch::Tensor& A, const torch::Tensor& B) {
+            return gkl::run_gemm(
+                A, B, gkl::launch_gemm_warp_tiled
             );
         }
     );
