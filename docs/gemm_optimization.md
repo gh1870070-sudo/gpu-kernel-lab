@@ -68,6 +68,29 @@ mapping to organize computation and reuse data
 in registers.
 
 
+## Triton GEMM
+
+This implementation uses Triton to express matrix
+multiplication at the block level.
+
+- Block tile: 32 x 32
+- K tile: 32
+- Warps per program: 4
+- FP32 inputs, accumulation, and output
+- Masked memory access for incomplete tiles
+- IEEE FP32 dot-product precision
+
+Unlike the CUDA implementations, thread mapping
+and low-level synchronization are managed by
+the Triton compiler.
+
+The goal is to compare CUDA and Triton in terms
+of implementation complexity and performance
+under the same numerical precision.
+
+GPU validation and benchmarking are pending.
+
+
 ## Performance
 
 ### Experimental Setup
