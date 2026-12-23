@@ -1,0 +1,90 @@
+GPU: NVIDIA GeForce RTX 4090
+PyTorch: 2.6.0a0+ecf3bae40a.nv25.01
+CUDA: 12.8
+Triton: 3.1.0
+Tilelang: 0.1.16
+Warmup=10, iters=20, repeats=5
+
+M=128, N=128, K=128
+Kernel                 ms       TFLOPS       vs V01
+2026-12-23 12:57:31  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `gemm_kernel` with `out_idx=[-1]`
+2026-12-23 12:57:33  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `gemm_kernel`
+PyTorch          0.011312        0.371        0.68x
+V01              0.007680        0.546        1.00x
+V02              0.009160        0.458        0.84x
+v03              0.013414        0.313        0.57x
+v04              0.013462        0.312        0.57x
+Triton           0.042189        0.099        0.18x
+Tilelang         0.040347        0.104        0.19x
+
+M=512, N=512, K=512
+Kernel                 ms       TFLOPS       vs V01
+2026-12-23 12:57:33  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `gemm_kernel` with `out_idx=[-1]`
+2026-12-23 12:57:35  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `gemm_kernel`
+PyTorch          0.018744       14.321        3.59x
+V01              0.067328        3.987        1.00x
+V02              0.046285        5.800        1.45x
+v03              0.040038        6.704        1.68x
+v04              0.032000        8.389        2.10x
+Triton           0.033478        8.018        2.01x
+Tilelang         0.064614        4.154        1.04x
+
+M=1024, N=1024, K=1024
+Kernel                 ms       TFLOPS       vs V01
+2026-12-23 12:57:36  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `gemm_kernel` with `out_idx=[-1]`
+2026-12-23 12:57:37  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `gemm_kernel`
+PyTorch          0.046234       46.449        9.33x
+V01              0.431462        4.977        1.00x
+V02              0.333107        6.447        1.30x
+v03              0.113658       18.894        3.80x
+v04              0.136243       15.762        3.17x
+Triton           0.073267       29.310        5.89x
+Tilelang         0.106144       20.232        4.06x
+
+M=2048, N=2048, K=2048
+Kernel                 ms       TFLOPS       vs V01
+2026-12-23 12:57:39  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `gemm_kernel` with `out_idx=[-1]`
+2026-12-23 12:57:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `gemm_kernel`
+PyTorch          0.314010       54.711       10.06x
+V01              3.159245        5.438        1.00x
+V02              2.421043        7.096        1.30x
+v03              0.738458       23.265        4.28x
+v04              1.041203       16.500        3.03x
+Triton           0.609229       28.199        5.19x
+Tilelang         0.767437       22.386        4.12x
+
+M=513, N=1027, K=769
+Kernel                 ms       TFLOPS       vs V01
+2026-12-23 12:57:41  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `gemm_kernel` with `out_idx=[-1]`
+2026-12-23 12:57:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `gemm_kernel`
+PyTorch          0.041933       19.324        4.44x
+V01              0.186317        4.349        1.00x
+V02              0.146483        5.532        1.27x
+v03              0.093589        8.658        1.99x
+v04              0.073318       11.052        2.54x
+Triton           0.052122       15.546        3.57x
+Tilelang         0.089037        9.101        2.09x
+
+M=1, N=4096, K=4096
+Kernel                 ms       TFLOPS       vs V01
+2026-12-23 12:57:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `gemm_kernel` with `out_idx=[-1]`
+2026-12-23 12:57:45  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `gemm_kernel`
+PyTorch          0.020429        1.643        7.14x
+V01              0.145770        0.230        1.00x
+V02              0.114125        0.294        1.28x
+v03              0.273562        0.123        0.53x
+v04              0.186982        0.179        0.78x
+Triton           0.050227        0.668        2.90x
+Tilelang         0.075315        0.446        1.94x
+
+M=32, N=4096, K=4096
+Kernel                 ms       TFLOPS       vs V01
+2026-12-23 12:57:45  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `gemm_kernel` with `out_idx=[-1]`
+2026-12-23 12:57:47  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `gemm_kernel`
+PyTorch          0.032973       32.564        8.04x
+V01              0.265210        4.049        1.00x
+V02              0.194355        5.525        1.36x
+v03              0.299525        3.585        0.89x
+v04              0.201165        5.338        1.32x
+Triton           0.050893       21.098        5.21x
+Tilelang         0.090522       11.862        2.93x

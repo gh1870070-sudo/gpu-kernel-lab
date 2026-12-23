@@ -55,3 +55,11 @@ def gemm_triton(A, B):
     from kernels.triton.gemm import launch_gemm_triton
 
     return launch_gemm_triton(A, B)
+
+def gemm_tilelang(A, B):
+    if not A.is_cuda or not B.is_cuda:
+        raise ValueError("Inputs must be CUDA tensors")
+
+    from kernels.tilelang.gemm import launch_gemm_tilelang
+
+    return launch_gemm_tilelang(A, B)
