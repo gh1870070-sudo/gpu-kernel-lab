@@ -157,3 +157,78 @@ All results are measured in TFLOPS.
 
 The complete benchmark output is available in
 [results/gemm_benchmark.txt](../results/gemm_benchmark.txt).
+
+
+## Cross-backend GEMM Evaluation
+
+### Experimental Setup
+
+- GPU: NVIDIA GeForce RTX 4090
+- CUDA: 12.8
+- PyTorch: 2.6.0a0+ecf3bae40a.nv25.01
+- Triton: 3.1.0
+- TileLang: 0.1.16
+- Precision: FP32
+- Warmup: 10
+- Iterations: 20
+- Repeats: 5
+
+### Implementation Comparison
+
+The GEMM implementations are evaluated under
+the same matrix shapes and benchmark settings.
+
+- CUDA V01: Naive GEMM
+- CUDA V02: Shared memory tiling
+- CUDA V03: Register tiling
+- CUDA V04: Warp tiling
+- Triton: Block-level FP32 GEMM
+- TileLang: Tile-level FP32 GEMM
+
+PyTorch is used as the reference implementation.
+
+### GEMM Throughput
+
+All results are reported in TFLOPS.
+
+| Shape (M, N, K) | PyTorch | V01 | V02 | V03 | V04 | Triton | TileLang |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 128, 128, 128 | 0.371 | 0.546 | 0.458 | 0.313 | 0.312 | 0.099 | 0.104 |
+| 512, 512, 512 | 14.321 | 3.987 | 5.800 | 6.704 | 8.389 | 8.018 | 4.154 |
+| 1024, 1024, 1024 | 46.449 | 4.977 | 6.447 | 18.894 | 15.762 | 29.310 | 20.232 |
+| 2048, 2048, 2048 | 54.711 | 5.438 | 7.096 | 23.265 | 16.500 | 28.199 | 22.386 |
+| 513, 1027, 769 | 19.324 | 4.349 | 5.532 | 8.658 | 11.052 | 15.546 | 9.101 |
+| 1, 4096, 4096 | 1.643 | 0.230 | 0.294 | 0.123 | 0.179 | 0.668 | 0.446 |
+| 32, 4096, 4096 | 32.564 | 4.049 | 5.525 | 3.585 | 5.338 | 21.098 | 11.862 |
+
+### Observations
+
+- Triton achieves a maximum throughput of
+  29.310 TFLOPS and a 5.89x speedup over V01.
+
+- TileLang achieves a maximum throughput of
+  22.386 TFLOPS and a 4.12x speedup over V01.
+
+- Triton is the fastest custom implementation
+  for five of the seven tested matrix shapes.
+
+- TileLang achieves performance comparable
+  to CUDA register tiling on large matrices.
+
+- For small matrices, the benefits of block-level
+  computation may be limited by execution and
+  dispatch overheads.
+
+- PyTorch remains faster than the custom
+  implementations for most tested shapes.
+
+- No single implementation is optimal for
+  every matrix shape.
+
+These results reflect the current fixed tile
+configurations without autotuning.
+
+### Raw Results
+
+- [Correctness tests](../results/gemm_cross_backend_tests.txt)
+- [Performance benchmark](../results/gemm_cross_backend_benchmark.txt)

@@ -1,5 +1,6 @@
-
 import torch
+import triton
+import tilelang
 
 from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled, gemm_triton, gemm_tilelang
 from .utils import benchmark
@@ -34,7 +35,8 @@ def main():
         "V02": gemm_tiled,
         "v03": gemm_register_tiled,
         "v04": gemm_warp_tiled,
-        "triton": gemm_triton,
+        "Triton": gemm_triton,
+        "Tilelang", gemm_tilelang,
     }
 
     for M, N, K in SHAPES:
