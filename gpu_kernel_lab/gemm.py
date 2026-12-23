@@ -47,3 +47,11 @@ def gemm_register_tiled(A, B):
 
 def gemm_warp_tiled(A, B):
     return _run_gemm(A, B, "gemm_warp_tiled")
+
+def gemm_triton(A, B):
+    if not A.is_cuda or not B.is_cuda:
+        raise ValueError("Input must be CUDA tensors")
+
+    from kernels.triton.gemm import launch_gemm_triton
+
+    return launch_gemm_triton(A, B)
