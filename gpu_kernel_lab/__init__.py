@@ -6,6 +6,7 @@ from .gemm import (
     gemm_register_tiled,
     gemm_warp_tiled,
     gemm_triton,
+    gemm_tilelang,
 )
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "gemm_register_tiled",
     "gemm_warp_tiled",
     "gemm_triton",
+    "gemm_tilelang",
 ]

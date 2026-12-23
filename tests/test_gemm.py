@@ -2,7 +2,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled, gemm_triton
+from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled, gemm_triton, gemm_tilelang
 
 requires_cuda = pytest.mark.skipif(
     not torch.cuda.is_available(),
@@ -10,8 +10,8 @@ requires_cuda = pytest.mark.skipif(
 )
 
 @pytest.fixture(
-    params=[gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled, gemm_triton],
-    ids=["v01", "v02", "v03", "v04", "triton"],
+    params=[gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled, gemm_triton, gemm_tilelang],
+    ids=["v01", "v02", "v03", "v04", "triton", "tilelang"],
 )
 def gemm(request):
     return request.param

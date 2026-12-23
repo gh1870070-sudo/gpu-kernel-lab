@@ -91,6 +91,29 @@ under the same numerical precision.
 GPU validation and benchmarking are pending.
 
 
+## TileLang GEMM
+
+This implementation expresses matrix multiplication
+using TileLang's tile-level programming model.
+
+- Block tile: 32 x 32
+- K tile: 32
+- Threads per block: 128
+- Explicit shared memory allocation
+- Register fragment accumulation
+- FP32 multiply-accumulate operations
+
+TileLang manages thread mapping, tiled data
+movement, and necessary synchronization.
+
+This implementation uses explicit FP32 arithmetic
+instead of mixed-precision tensor core operations
+to maintain a comparable numerical precision
+across CUDA, Triton, and TileLang.
+
+GPU validation and benchmarking are pending.
+
+
 ## Performance
 
 ### Experimental Setup

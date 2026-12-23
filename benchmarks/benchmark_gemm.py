@@ -1,7 +1,7 @@
 
 import torch
 
-from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled, gemm_triton
+from gpu_kernel_lab import gemm_naive, gemm_tiled, gemm_register_tiled, gemm_warp_tiled, gemm_triton, gemm_tilelang
 from .utils import benchmark
 
 
@@ -25,6 +25,7 @@ def main():
     print("PyTorch:", torch.__version__)
     print("CUDA:", torch.version.cuda)
     print("Triton:", triton.__version__)
+    print("Tilelang:", tilelang.__version__)
     print("Warmup=10, iters=20, repeats=5")
 
     ops = {
