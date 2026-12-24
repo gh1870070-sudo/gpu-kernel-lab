@@ -33,7 +33,7 @@ __global__ void softmax_naive_kernel(
     float sum = 0.0f;
 
     for (std::int64_t col = 0; col < N; ++col) {
-        sum += expr(x_row[col] - max_val);
+        sum += expf(x_row[col] - max_val);
     }
 
     // Normalize and write the output.

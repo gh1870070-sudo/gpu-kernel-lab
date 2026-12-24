@@ -1,4 +1,5 @@
 import torch
+import triton
 
 from gpu_kernel_lab import softmax_naive, softmax_block_reduction, softmax_warp_reduction, softmax_triton
 from .utils import benchmark
