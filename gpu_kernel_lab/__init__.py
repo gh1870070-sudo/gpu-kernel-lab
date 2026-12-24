@@ -9,6 +9,8 @@ from .gemm import (
     gemm_tilelang,
 )
 
+from .softmax import softmax_naive
+
 __all__ = [
     "gemm_naive",
     "gemm_tiled",
@@ -16,4 +18,5 @@ __all__ = [
     "gemm_warp_tiled",
     "gemm_triton",
     "gemm_tilelang",
+    "softmax_naive",
 ]
