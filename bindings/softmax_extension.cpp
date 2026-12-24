@@ -92,4 +92,14 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
             );
         }
     );
+
+    m.def(
+        "softmax_warp_reduction",
+        [](const torch::Tensor& X) {
+            return gkl::run_softmax(
+                X,
+                gkl::launch_softmax_warp_reduction
+            );
+        }
+    );
 }

@@ -14,7 +14,7 @@ FP32 matrix and normalizes each row independently.
 |---|---|---|
 | V01 | Naive CUDA | Implemented |
 | V02 | Block reduction | Implemented |
-| V03 | Warp reduction | Planned |
+| V03 | Warp reduction | Implemented |
 | Triton | Fused softmax | Planned |
 
 ## V01: Naive Softmax
@@ -88,5 +88,47 @@ Compared with V01, this implementation:
 
 These limitations motivate further optimization
 using warp shuffle instructions.
+
+
+## V03: Warp Reduction Softmax
+
+This implementation uses hierarchical reduction
+to reduce shared memory communication and
+block-level synchronization.
+
+Each CUDA block processes one input row.
+Threads first compute local results, followed
+by warp-level reduction using shuffle instructions.
+
+The first lane of each warp writes its partial
+result to shared memory. The first warp then
+combines all partial results.
+
+### Kernel Configuration
+
+- Threads per block: 128
+- Warps per block: 4
+- One block per row
+- Shared memory declarations: 24 bytes per block
+- Warp-level reduction using __shfl_down_sync
+- FP32 input, reduction, and output
+- Numerically stable softmax
+
+### Optimization
+
+Compared with V02, this implementation:
+
+- Uses register-level data exchange within warps.
+- Reduces shared memory communication.
+- Reduces the number of block synchronization
+  points from 17 to 4.
+- Preserves coalesced global memory access.
+
+### Limitations
+
+- Repeated reads of input elements.
+- Repeated exponential computation.
+- Limited GPU utilization for matrices
+  with very few rows.
 
 GPU validation and benchmarking are pending.
