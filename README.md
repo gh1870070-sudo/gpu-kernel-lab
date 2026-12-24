@@ -31,16 +31,83 @@ The primary focus is GEMM optimization, including memory access patterns, hierar
 
 ## GEMM Optimization Roadmap
 
-* [ ] Naive GEMM
-* [ ] Coalesced Memory Access
-* [ ] Shared Memory Tiling
-* [ ] Register Tiling
-* [ ] Vectorized Memory Access
-* [ ] Tensor Core GEMM
-* [ ] Software Pipelining
-* [ ] Shape-aware Kernel Tuning
+- [x] V01: Naive GEMM
+- [x] V02: Shared memory tiling
+- [x] V03: Register tiling
+- [x] V04: Warp tiling
+- [x] Triton GEMM
+- [x] TileLang GEMM
+- [x] Cross-backend benchmarking
 
-Advanced optimizations will depend on the target GPU architecture.
+### GEMM Performance
+
+Measured on an NVIDIA GeForce RTX 4090 using
+FP32 GEMM across seven matrix shapes.
+
+| Backend | Peak TFLOPS | Max Speedup vs V01 |
+|---|---:|---:|
+| CUDA | 23.265 | 4.28x |
+| Triton | 29.310 | 5.89x |
+| TileLang | 22.386 | 4.12x |
+
+Peak throughput and maximum speedup are reported
+over the tested matrix shapes.
+
+Detailed results:
+
+- [GEMM Optimization](docs/gemm_optimization.md)
+- [Cross-backend Benchmark](results/gemm_cross_backend_benchmark.txt)
+
+## Softmax Optimization
+
+- [x] V01: Naive CUDA implementation
+- [ ] V02: Block reduction
+- [ ] V03: Warp reduction
+- [ ] Triton fused softmax
+- [ ] GPU correctness validation
+- [ ] Performance benchmarking
+
+The Softmax implementation uses numerically stable
+row-wise normalization with FP32 inputs and outputs.
+
+See [Softmax Optimization](docs/softmax_optimization.md)
+for implementation details.
+
+## Quick Start
+
+Requirements:
+
+- NVIDIA GPU
+- CUDA Toolkit with NVCC
+- CUDA-enabled PyTorch
+- Ninja
+- Pytest
+- Compatible Triton and TileLang installations
+  for cross-backend GEMM evaluation
+
+Run GEMM correctness tests:
+
+```bash
+python3 -m pytest tests/test_gemm.py -v
+```
+
+Run GEMM benchmarks:
+
+```bash
+python3 -m benchmarks.benchmark_gemm
+```
+
+Run Softmax correctness tests:
+
+```bash
+python3 -m pytest tests/test_softmax.py -v
+```
+
+Run Softmax benchmarks:
+
+```bash
+python3 -m benchmarks.benchmark_softmax
+```
 
 ## Repository Organization
 
@@ -52,19 +119,11 @@ Advanced optimizations will depend on the target GPU architecture.
 * `results/`: Reproducible benchmark results.
 * `docs/`: Technical notes and optimization reports.
 
-## Performance Methodology
-
-Performance experiments will report the hardware and software environment, input shapes, numerical precision, benchmark configuration, and relevant hardware metrics.
-
-PyTorch and cuBLAS will serve as reference implementations where appropriate.
-
-Benchmark results will be published after implementation and correctness validation.
-
 ## Project Status
 
-**Early development — repository initialization.**
+GEMM development and cross-backend benchmarking are complete.
 
-The project is currently under active development. Installation instructions, supported hardware, and benchmark results will be added as the implementations become available.
+Softmax optimization is currently in progress.
 
 ## References
 
