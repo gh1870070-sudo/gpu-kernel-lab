@@ -18,6 +18,7 @@ def _load_extension():
             str(PROJECT_ROOT / "bindings" / "softmax_extension.cpp"),
             str(SOFTMAX_SOURCE_DIR / "v01_naive.cu"),
             str(SOFTMAX_SOURCE_DIR / "v02_block_reduction.cu"),
+            str(SOFTMAX_SOURCE_DIR / "v03_warp_reduction.cu"),
         ],
         extra_include_paths=[str(SOFTMAX_SOURCE_DIR)],
         extra_cflags=["-O3"],
@@ -39,4 +40,10 @@ def softmax_block_reduction(X):
     return _run_softmax(
         X,
         "softmax_block_reduction",
+    )
+
+def softmax_warp_reduction(X):
+    return _run_softmax(
+        X,
+        "softmax_warp_reduction",
     )
