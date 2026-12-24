@@ -24,7 +24,7 @@ The primary focus is GEMM optimization, including memory access patterns, hierar
 | Operator | CUDA | Triton | TileLang |
 |---|---|---|---|
 | GEMM | V01-V04 | Implemented | Implemented |
-| Softmax | V01-V03 | Planned | Optional |
+| Softmax | V01-V03 | Implemented | Optional |
 | RMSNorm | Planned | Planned | Optional |
 
 ## GEMM Optimization Roadmap
@@ -59,13 +59,41 @@ Detailed results:
 - [x] V01: Naive CUDA implementation
 - [x] V02: Block reduction
 - [x] V03: Warp reduction
-- [ ] Triton fused softmax
-- [ ] GPU correctness validation
-- [ ] Performance benchmarking
+- [x] Triton fused softmax
+- [x] GPU correctness validation
+- [x] Performance benchmarking
 
 The Softmax implementation uses numerically stable row-wise normalization with FP32 inputs and outputs.
 
-See [Softmax Optimization](docs/softmax_optimization.md) for implementation details.
+### Softmax Performance
+
+Softmax implementations were evaluated on an NVIDIA GeForce RTX 5090 using FP32 inputs.
+
+- Correctness tests: 68 passed
+- Benchmark configurations: 7
+- Benchmark measurements: 35
+- Maximum CUDA speedup over V01: 67.29x
+- Maximum Triton speedup over V01: 35.71x
+- Peak CUDA effective bandwidth: 3769.145 GB/s
+
+All speedups are measured relative to CUDA V01.
+
+| Shape | PyTorch | CUDA V02 | CUDA V03 | Triton |
+|---|---:|---:|---:|---:|
+| 1024 × 1024 | 31.03x | 33.25x | 36.25x | 8.90x |
+| 4096 × 1024 | 28.13x | 22.50x | 23.60x | 9.14x |
+| 1024 × 4096 | 63.07x | 66.74x | 67.29x | 35.71x |
+| 513 × 769 | 26.59x | 29.64x | 29.86x | 7.81x |
+
+CUDA V03 achieved the lowest measured latency among the custom implementations across all seven benchmark configurations.
+
+The reported bandwidth is effective bandwidth, not measured physical DRAM bandwidth.
+
+Detailed results:
+
+- [Softmax optimization report](docs/softmax_optimization.md)
+- [Benchmark results](results/softmax_benchmark.txt)
+- [Correctness tests](results/softmax_tests.txt)
 
 ## Quick Start
 
@@ -116,7 +144,7 @@ python3 -m benchmarks.benchmark_softmax
 
 GEMM development and cross-backend benchmarking are complete.
 
-Softmax optimization is currently in progress.
+Softmax optimization is complete.
 
 ## References
 

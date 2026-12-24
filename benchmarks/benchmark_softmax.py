@@ -1,6 +1,7 @@
 import torch
+import triton
 
-from gpu_kernel_lab import softmax_naive, softmax_block_reduction, softmax_warp_reduction
+from gpu_kernel_lab import softmax_naive, softmax_block_reduction, softmax_warp_reduction, softmax_triton
 from .utils import benchmark
 
 
@@ -22,6 +23,7 @@ def main():
     print("GPU:", torch.cuda.get_device_name(0))
     print("PyTorch:", torch.__version__)
     print("CUDA:", torch.version.cuda)
+    print("Triton:", triton.__version__)
     print("Warmup=10, iters=20, repeats=5")
 
     ops = {
@@ -29,6 +31,7 @@ def main():
         "V01": softmax_naive,
         "V02": softmax_block_reduction,
         "V03": softmax_warp_reduction,
+        "Triton": softmax_triton,
     }
 
     for M, N in SHAPES:

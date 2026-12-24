@@ -13,6 +13,7 @@ from .softmax import (
     softmax_naive,
     softmax_block_reduction,
     softmax_warp_reduction,
+    softmax_triton,
 )
 
 __all__ = [
@@ -25,4 +26,5 @@ __all__ = [
     "softmax_naive",
     "softmax_block_reduction",
     "softmax_warp_reduction",
+    "softmax_triton",
 ]
