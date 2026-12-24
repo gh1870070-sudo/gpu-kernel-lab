@@ -19,15 +19,13 @@ The primary focus is GEMM optimization, including memory access patterns, hierar
 * Analyze GPU kernel performance using profiling tools and hardware metrics.
 * Investigate representative LLM inference workloads.
 
-## Planned Kernels
+## Implementations
 
-| Kernel                  | CUDA     | Triton  | TileLang |
-| ----------------------- | -------- | ------- | -------- |
-| Reduction               | Planned  | —       | —        |
-| Softmax                 | Planned  | Planned | Optional |
-| GEMM                    | Planned  | Planned | Planned  |
-| RMSNorm                 | Planned  | Planned | Planned  |
-| Fused GEMM + Activation | Optional | Planned | Planned  |
+| Operator | CUDA | Triton | TileLang |
+|---|---|---|---|
+| GEMM | V01-V04 | Implemented | Implemented |
+| Softmax | V01-V02 | Planned | Optional |
+| RMSNorm | Planned | Planned | Optional |
 
 ## GEMM Optimization Roadmap
 
@@ -61,7 +59,7 @@ Detailed results:
 ## Softmax Optimization
 
 - [x] V01: Naive CUDA implementation
-- [ ] V02: Block reduction
+- [x] V02: Block reduction
 - [ ] V03: Warp reduction
 - [ ] Triton fused softmax
 - [ ] GPU correctness validation

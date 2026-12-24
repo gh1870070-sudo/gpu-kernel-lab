@@ -13,7 +13,7 @@ FP32 matrix and normalizes each row independently.
 | Version | Implementation | Status |
 |---|---|---|
 | V01 | Naive CUDA | Implemented |
-| V02 | Block reduction | Planned |
+| V02 | Block reduction | Implemented |
 | V03 | Warp reduction | Planned |
 | Triton | Fused softmax | Planned |
 
@@ -49,17 +49,44 @@ the exponentials to improve numerical stability.
 These limitations motivate subsequent block-level
 and warp-level reduction implementations.
 
-## Evaluation Methodology
 
-Correctness is evaluated against PyTorch softmax.
+## V02: Block Reduction Softmax
 
-Performance is measured using CUDA events and
-reported as average latency per invocation
-and effective bandwidth.
+Each CUDA thread block processes one complete row.
 
-Effective bandwidth is calculated from one input
-read and one output write, rather than measured
-physical memory traffic.
+Threads cooperatively compute the row maximum
+and the sum of exponentials using shared memory
+and tree-based parallel reduction.
 
-GPU validation and performance benchmarking
-are pending.
+Consecutive threads access consecutive elements
+within the same row, improving memory coalescing
+compared with the naive implementation.
+
+### Kernel Configuration
+
+- Threads per block: 128
+- Thread mapping: one block per row
+- Shared memory: 512 bytes per block
+- FP32 input, reduction, and output
+- Numerically stable softmax
+- Strided access for rows longer than the block size
+
+### Optimization
+
+Compared with V01, this implementation:
+
+- Increases parallelism within each row.
+- Replaces serial reduction with parallel reduction.
+- Improves global memory access coalescing.
+- Reuses shared memory for maximum and sum reductions.
+
+### Limitations
+
+- Multiple block-level synchronization operations.
+- Shared memory communication overhead.
+- Repeated input accesses and exponential computation.
+
+These limitations motivate further optimization
+using warp shuffle instructions.
+
+GPU validation and benchmarking are pending.
