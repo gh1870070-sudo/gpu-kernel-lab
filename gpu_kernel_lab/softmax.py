@@ -37,13 +37,15 @@ def softmax_naive(X):
     return _run_softmax(X, "softmax_naive")
 
 def softmax_block_reduction(X):
-    return _run_softmax(
-        X,
-        "softmax_block_reduction",
-    )
+    return _run_softmax(X, "softmax_block_reduction")
 
 def softmax_warp_reduction(X):
-    return _run_softmax(
-        X,
-        "softmax_warp_reduction",
-    )
+    return _run_softmax(X, "softmax_warp_reduction")
+
+def softmax_triton(X):
+    if not X.is_cuda:
+        raise ValueError("Input must be a CUDA tensor")
+
+    from kernels.triton.softmax import launch_softmax_triton
+
+    return launch_softmax_triton(X)
