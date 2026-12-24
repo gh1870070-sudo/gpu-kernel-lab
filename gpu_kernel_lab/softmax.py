@@ -15,12 +15,9 @@ def _load_extension():
     return load(
         name="gpu_kernel_lab_softmax_cuda",
         sources=[
-            str(
-                PROJECT_ROOT
-                / "bindings"
-                / "softmax_extension.cpp"
-            ),
+            str(PROJECT_ROOT / "bindings" / "softmax_extension.cpp"),
             str(SOFTMAX_SOURCE_DIR / "v01_naive.cu"),
+            str(SOFTMAX_SOURCE_DIR / "v02_block_reduction.cu"),
         ],
         extra_include_paths=[str(SOFTMAX_SOURCE_DIR)],
         extra_cflags=["-O3"],
@@ -29,8 +26,17 @@ def _load_extension():
     )
 
 
-def softmax_naive(X):
+def _run_softmax(X, name):
     if not X.is_cuda:
         raise ValueError("Input must be a CUDA tensor")
 
-    return _load_extension().softmax_naive(X)
+    return getattr(_load_extension(), name)(X)
+
+def softmax_naive(X):
+    return _run_softmax(X, "softmax_naive")
+
+def softmax_block_reduction(X):
+    return _run_softmax(
+        X,
+        "softmax_block_reduction",
+    )

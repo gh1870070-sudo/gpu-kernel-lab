@@ -2,7 +2,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from gpu_kernel_lab import softmax_naive
+from gpu_kernel_lab import softmax_naive, softmax_block_reduction
 
 
 requires_cuda = pytest.mark.skipif(
@@ -12,8 +12,8 @@ requires_cuda = pytest.mark.skipif(
 
 
 @pytest.fixture(
-    params=[softmax_naive],
-    ids=["v01"],
+    params=[softmax_naive, softmax_block_reduction],
+    ids=["v01", "v02"],
 )
 def softmax(request):
     return request.param

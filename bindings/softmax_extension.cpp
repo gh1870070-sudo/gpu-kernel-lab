@@ -7,8 +7,11 @@
 
 namespace gkl {
 
-torch::Tensor softmax_naive(
-    const torch::Tensor& X
+using SoftmaxLauncher = decltype(&launch_softmax_naive);
+
+torch::Tensor run_softmax(
+    const torch::Tensor& X,
+    SoftmaxLauncher launcher
 ) {
     TORCH_CHECK(
         X.is_cuda(),
@@ -54,7 +57,7 @@ torch::Tensor softmax_naive(
             X.get_device()
         ).stream();
 
-    launch_softmax_naive(
+    launcher(
         X.data_ptr<float>(),
         Y.data_ptr<float>(),
         M,
@@ -72,6 +75,21 @@ torch::Tensor softmax_naive(
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def(
         "softmax_naive",
-        &gkl::softmax_naive
+        [](const torch::Tensor& X) {
+            return gkl::run_softmax(
+                X,
+                gkl::launch_softmax_naive
+            );
+        }
+    );
+
+    m.def(
+        "softmax_block_reduction",
+        [](const torch::Tensor& X) {
+            return gkl::run_softmax(
+                X,
+                gkl::launch_softmax_block_reduction
+            );
+        }
     );
 }

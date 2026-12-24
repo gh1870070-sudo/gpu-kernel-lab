@@ -13,4 +13,12 @@ void launch_softmax_naive(
     cudaStream_t stream
 );
 
+void launch_softmax_block_reduction(
+    const float* X,
+    float* Y,
+    std::int64_t M,
+    std::int64_t N,
+    cudaStream_t stream
+);
+
 } // namespace gkl

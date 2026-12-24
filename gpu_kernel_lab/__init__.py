@@ -9,7 +9,10 @@ from .gemm import (
     gemm_tilelang,
 )
 
-from .softmax import softmax_naive
+from .softmax import (
+    softmax_naive,
+    softmax_block_reduction,
+)
 
 __all__ = [
     "gemm_naive",
@@ -19,4 +22,5 @@ __all__ = [
     "gemm_triton",
     "gemm_tilelang",
     "softmax_naive",
+    "softmax_block_reduction",
 ]

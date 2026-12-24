@@ -1,6 +1,6 @@
 import torch
 
-from gpu_kernel_lab import softmax_naive
+from gpu_kernel_lab import softmax_naive, softmax_block_reduction
 from .utils import benchmark
 
 
@@ -27,6 +27,7 @@ def main():
     ops = {
         "PyTorch": lambda X: torch.softmax(X, dim=1),
         "V01": softmax_naive,
+        "V02": softmax_block_reduction,
     }
 
     for M, N in SHAPES:
