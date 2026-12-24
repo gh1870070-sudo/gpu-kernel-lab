@@ -24,7 +24,7 @@ The primary focus is GEMM optimization, including memory access patterns, hierar
 | Operator | CUDA | Triton | TileLang |
 |---|---|---|---|
 | GEMM | V01-V04 | Implemented | Implemented |
-| Softmax | V01-V02 | Planned | Optional |
+| Softmax | V01-V03 | Planned | Optional |
 | RMSNorm | Planned | Planned | Optional |
 
 ## GEMM Optimization Roadmap
@@ -39,8 +39,7 @@ The primary focus is GEMM optimization, including memory access patterns, hierar
 
 ### GEMM Performance
 
-Measured on an NVIDIA GeForce RTX 4090 using
-FP32 GEMM across seven matrix shapes.
+Measured on an NVIDIA GeForce RTX 4090 using FP32 GEMM across seven matrix shapes.
 
 | Backend | Peak TFLOPS | Max Speedup vs V01 |
 |---|---:|---:|
@@ -48,8 +47,7 @@ FP32 GEMM across seven matrix shapes.
 | Triton | 29.310 | 5.89x |
 | TileLang | 22.386 | 4.12x |
 
-Peak throughput and maximum speedup are reported
-over the tested matrix shapes.
+Peak throughput and maximum speedup are reported over the tested matrix shapes.
 
 Detailed results:
 
@@ -60,16 +58,14 @@ Detailed results:
 
 - [x] V01: Naive CUDA implementation
 - [x] V02: Block reduction
-- [ ] V03: Warp reduction
+- [x] V03: Warp reduction
 - [ ] Triton fused softmax
 - [ ] GPU correctness validation
 - [ ] Performance benchmarking
 
-The Softmax implementation uses numerically stable
-row-wise normalization with FP32 inputs and outputs.
+The Softmax implementation uses numerically stable row-wise normalization with FP32 inputs and outputs.
 
-See [Softmax Optimization](docs/softmax_optimization.md)
-for implementation details.
+See [Softmax Optimization](docs/softmax_optimization.md) for implementation details.
 
 ## Quick Start
 
@@ -80,8 +76,7 @@ Requirements:
 - CUDA-enabled PyTorch
 - Ninja
 - Pytest
-- Compatible Triton and TileLang installations
-  for cross-backend GEMM evaluation
+- Compatible Triton and TileLang installations for cross-backend GEMM evaluation
 
 Run GEMM correctness tests:
 
