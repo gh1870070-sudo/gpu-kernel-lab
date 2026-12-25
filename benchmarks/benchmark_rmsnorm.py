@@ -1,7 +1,7 @@
 import torch
 import torch.nn.functional as F
 
-from gpu_kernel_lab import rmsnorm_block_reduction
+from gpu_kernel_lab import rmsnorm_block_reduction, rmsnorm_vectorized
 from .utils import benchmark
 
 
@@ -33,6 +33,9 @@ def main():
             X, (X.shape[-1],), weight=W, eps=EPS
         ),
         "V01": lambda X, W: rmsnorm_block_reduction(
+            X, W, EPS
+        ),
+        "V02": lambda X, W: rmsnorm_vectorized(
             X, W, EPS
         ),
     }

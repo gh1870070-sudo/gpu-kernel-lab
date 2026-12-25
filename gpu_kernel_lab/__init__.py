@@ -18,6 +18,7 @@ from .softmax import (
 
 from .rmsnorm import (
     rmsnorm_block_reduction,
+    rmsnorm_vectorized,
 )
 
 __all__ = [
@@ -32,4 +33,5 @@ __all__ = [
     "softmax_warp_reduction",
     "softmax_triton",
     "rmsnorm_block_reduction",
+    "rmsnorm_vectorized",
 ]

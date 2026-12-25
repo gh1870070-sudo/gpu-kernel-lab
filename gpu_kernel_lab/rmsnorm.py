@@ -18,6 +18,7 @@ def _load_extension():
         sources=[
             str(PROJECT_ROOT / "bindings" / "rmsnorm_extension.cpp"),
             str(RMSNORM_SOURCE_DIR / "v01_block_reduction.cu"),
+            str(RMSNORM_SOURCE_DIR / "v02_vectorized.cu"),
         ],
         extra_include_paths=[str(RMSNORM_SOURCE_DIR)],
         extra_cflags=["-O3"],

@@ -1,101 +1,105 @@
 # RMSNorm Optimization
 
-## 1. Overview
+## Overview
 
-This module studies the implementation and optimization of Root Mean Square Layer Normalization (RMSNorm) on NVIDIA GPUs.
+This module explores RMSNorm optimization on NVIDIA GPUs through parallel reduction, vectorized memory access, warp-level communication, and kernel fusion.
 
-The goal is to explore parallel reduction, vectorized memory access, and kernel fusion.
+## Input Requirements
 
-The implementation performs row-wise normalization with a shared weight vector.
-
-## 2. Input Requirements
-
-- Two-dimensional input tensor X
-- One-dimensional weight tensor W
-- FP32 CUDA tensors
-- Contiguous memory layout
-- Positive input dimensions
-- Finite positive epsilon
+- Two-dimensional input tensor X and one-dimensional weight tensor W
+- Contiguous FP32 tensors on the same CUDA device
+- Positive input dimensions and matching weight size
+- Finite positive epsilon (default: 1e-6)
+- Finite inputs with FP32-representable square and reduction results
 - Forward execution only
-- Finite inputs with FP32-representable
-  square and reduction results
 
-The default epsilon is 1e-6.
-
-## 3. Implementation Roadmap
+## Implementation Roadmap
 
 | Version | Backend | Optimization | Status |
 |---|---|---|---|
 | Reference | PyTorch | Reference implementation | Implemented |
 | V01 | CUDA | Shared memory reduction | Implemented |
-| V02 | CUDA | Vectorized warp reduction | Planned |
+| V02 | CUDA | Vectorized warp reduction | Implemented |
 | Triton | Triton | Fused RMSNorm | Planned |
 
-## 4. Mathematical Formulation
+## Mathematical Formulation
 
-For each input row, RMSNorm computes the mean of squared input values.
-The inverse root mean square is then used to normalize the input elements.
-The normalized values are multiplied by a learnable weight vector.
-Unlike LayerNorm, RMSNorm does not subtract the mean of the input elements.
+For each input row, RMSNorm computes the inverse root mean square and applies a shared weight vector.
 
-## 5. CUDA V01 — Block Reduction
+$$
+r_i = \frac{1}{\sqrt{\frac{1}{N}\sum_{j=0}^{N-1}x_{ij}^2+\epsilon}}
+$$
 
-Each CUDA thread block processes one row using 128 threads.
+$$
+y_{ij} = x_{ij}r_iw_j
+$$
 
-Threads cooperatively compute partial sums of squared input values.
+Unlike LayerNorm, RMSNorm does not subtract the input mean.
 
-Shared memory is used to perform the block-wide reduction.
+## 5V01 — Block Reduction
 
-The inverse RMS is computed using rsqrtf.
+Each CUDA thread block processes one input row using 128 threads. Threads compute partial sums of squared values, perform a tree reduction in shared memory, and normalize the input using `rsqrtf`.
 
-Each thread then normalizes its assigned elements and applies the corresponding weights.
-
-### Optimization Strategy
+### Optimization
 
 - One thread block per input row
-- Cooperative element processing
 - Coalesced memory access
 - Shared memory reduction
 - Fused normalization and weight multiplication
 
-### Limitations
+## V02 — Vectorized Warp Reduction
 
-- Shared memory synchronization overhead
-- Multiple logical input reads
-- Scalar memory access
-- Fixed block size
-- FP32 forward execution only
+V02 improves V01 through vectorized memory access and two-stage reduction. Each warp computes a partial sum using warp shuffle operations, and the first warp performs the final reduction.
 
-## 6. Correctness Validation
+### Optimization
 
-The CUDA implementation is compared against
-a CPU double-precision PyTorch reference.
+- `float4` vectorized loading and storing
+- 16-byte address alignment checks
+- Scalar fallback for unaligned addresses
+- Scalar processing of remaining elements
+- Warp-level reduction with `__shfl_down_sync`
+- Reduced shared memory usage and synchronization
+
+### Comparison with V01
+
+| Feature | V01 | V02 |
+|---|---|---|
+| Threads per block | 128 | 128 |
+| Memory access | Scalar | Vectorized with scalar fallback |
+| Reduction | Shared memory | Warp shuffle and shared memory |
+| Declared shared memory | 512 bytes | 20 bytes |
+| Block synchronization | 8 | 2 |
+
+## Correctness Validation
+
+All implementations are compared against a CPU FP64 PyTorch reference.
 
 The test suite covers:
 
 - Regular and irregular input shapes
-- Single-element inputs
-- Zero-valued inputs
+- Zero-valued and single-element inputs
 - Custom epsilon values
-- Invalid tensor parameters
-- Invalid epsilon values
+- Invalid input parameters
+- Unaligned contiguous tensors
 
 GPU validation is pending.
 
-## 7. Benchmark Methodology
+## Benchmark Methodology
 
-PyTorch native RMSNorm is used as the performance reference.
+PyTorch native RMSNorm is used as the performance reference. Execution latency is measured using CUDA events.
 
-The benchmark records:
-
-- Execution latency in milliseconds
-- Effective bandwidth in GB/s
-- Speedup relative to CUDA V01
+- Warmup: 10
+- Iterations: 20
+- Repeats: 5
+- Metrics: Latency, effective bandwidth, and speedup over CUDA V01
 
 Effective bandwidth counts one logical input read, one weight vector read, and one output write.
 
-CUDA events are used for execution timing.
+$$
+\text{Effective Bandwidth (GB/s)} =
+\frac{4(2MN+N)}{t_{\mathrm{ms}}\times10^6}
+$$
 
-## 8. Benchmark Results
+## Benchmark Results
 
 Pending GPU validation.

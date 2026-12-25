@@ -8,13 +8,15 @@
 
 #include "rmsnorm.h"
 
-
 namespace gkl {
 
-torch::Tensor rmsnorm_block_reduction(
+using RMSNormLauncher = decltype(&launch_rmsnorm_block_reduction);
+
+torch::Tensor run_rmsnorm(
     const torch::Tensor& X,
     const torch::Tensor& W,
-    float eps
+    float eps,
+    RMSNormLauncher launcher
 ) {
     TORCH_CHECK(
         X.is_cuda() && W.is_cuda(),
@@ -52,8 +54,8 @@ torch::Tensor rmsnorm_block_reduction(
         "Autograd is not supported"
     );
 
-    const std::int64_t M = X.size(0);
-    const std::int64_t N = X.size(1);
+    const auto M = X.size(0);
+    const auto N = X.size(1);
 
     TORCH_CHECK(
         M > 0 && N > 0,
@@ -80,17 +82,13 @@ torch::Tensor rmsnorm_block_reduction(
     auto Y = torch::empty_like(X);
 
     cudaStream_t stream =
-        c10::cuda::getCurrentCUDAStream(
-            X.get_device()
-        ).stream();
+        c10::cuda::getCurrentCUDAStream(X.get_device()).stream();
 
-    launch_rmsnorm_block_reduction(
+    launcher(
         X.data_ptr<float>(),
         W.data_ptr<float>(),
         Y.data_ptr<float>(),
-        M,
-        N,
-        eps,
+        M, N, eps,
         stream
     );
 
@@ -99,13 +97,28 @@ torch::Tensor rmsnorm_block_reduction(
     return Y;
 }
 
-}  // namespace gkl
-
+} // namespace gkl
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def(
         "rmsnorm_block_reduction",
-        &gkl::rmsnorm_block_reduction,
-        "CUDA block reduction RMSNorm"
+        [](const torch::Tensor& X,
+           const torch::Tensor& W,
+           float eps) {
+            return gkl::run_rmsnorm(
+                X, W, eps, gkl::launch_rmsnorm_block_reduction
+            );
+        }
+    );
+
+    m.def(
+        "rmsnorm_vectorized",
+        [](const torch::Tensor& X,
+           const torch::Tensor& W,
+           float eps) {
+            return gkl::run_rmsnorm(
+                X, W, eps, gkl::launch_rmsnorm_vectorized
+            );
+        }
     );
 }
