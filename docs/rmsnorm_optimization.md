@@ -36,7 +36,7 @@ $$
 
 Unlike LayerNorm, RMSNorm does not subtract the input mean.
 
-## V01 — Block Reduction
+## V01 - Block Reduction
 
 Each CUDA thread block processes one input row using 128 threads. Threads compute partial sums of squared values, perform a tree reduction in shared memory, and normalize the input using `rsqrtf`.
 
@@ -47,7 +47,7 @@ Each CUDA thread block processes one input row using 128 threads. Threads comput
 - Shared memory reduction
 - Fused normalization and weight multiplication
 
-## V02 — Vectorized Warp Reduction
+## V02 - Vectorized Warp Reduction
 
 V02 improves V01 through vectorized memory access and two-stage reduction. Each warp computes a partial sum using warp shuffle operations, and the first warp performs the final reduction.
 
@@ -70,7 +70,7 @@ V02 improves V01 through vectorized memory access and two-stage reduction. Each 
 | Declared shared memory | 512 bytes | 20 bytes |
 | Block synchronization | 8 | 2 |
 
-## Triton — Fused RMSNorm
+## Triton - Fused RMSNorm
 
 Each Triton program processes one input row and performs masked loading, squared-sum reduction, inverse RMS calculation, weight multiplication, and output storage within a single kernel.
 
