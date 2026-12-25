@@ -12,7 +12,7 @@ requires_cuda = pytest.mark.skipif(
 
 
 @pytest.fixture(
-    params=[rmsnorm_block_reduction, rms_vectorized, rms_triton],
+    params=[rmsnorm_block_reduction, rmsnorm_vectorized, rmsnorm_triton],
     ids=["v01", "v02", "triton"],
 )
 def rmsnorm(request):

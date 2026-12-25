@@ -135,6 +135,26 @@ Detailed results:
 - [Correctness Tests](results/rmsnorm_tests.txt)
 - [Testing Environment](results/rmsnorm_env.txt)
 
+## GPU Profiling
+
+Profiling workloads are provided for representative CUDA implementations using NVIDIA Nsight Compute.
+
+| Operator | Selected Versions | Workload Validation |
+|---|---|---|
+| GEMM | V01, V03 | Passed |
+| Softmax | V01, V03 | Passed |
+| RMSNorm | V01, V02 | Passed |
+
+All six workloads executed successfully with expected output shapes on an NVIDIA GeForce RTX 4090.
+
+Performance analysis is based on existing benchmark results and kernel implementation characteristics. Hardware performance counter collection is pending due to access restrictions in the rented GPU environment.
+
+Detailed results:
+
+- [GPU Performance Analysis](docs/profiling_analysis.md)
+- [Workload Validation](results/profiling/workload_validation.txt)
+- [Profiling Environment](results/profiling/environment.txt)
+
 ## Performance Methodology
 
 Benchmarks measure latency using CUDA events with warmup iterations and repeated measurements. GEMM performance is reported in TFLOPS, while Softmax and RMSNorm use effective bandwidth in GB/s.
@@ -152,6 +172,7 @@ Requirements:
 - Pytest
 - Compatible Triton installation
 - TileLang for cross-backend GEMM evaluation
+- NVIDIA Nsight Compute for hardware profiling (optional)
 
 Run correctness tests:
 
@@ -169,6 +190,16 @@ python3 -m benchmarks.benchmark_softmax
 python3 -m benchmarks.benchmark_rmsnorm
 ```
 
+Run a profiling workload:
+
+```bash
+python3 -m profiling.profile_kernels \
+    --operator gemm \
+    --version v03
+```
+
+Hardware profiling instructions are available in [GPU Performance Analysis](docs/profiling_analysis.md).
+
 ## Repository Organization
 
 - `kernels/`: CUDA, Triton, and TileLang implementations.
@@ -176,8 +207,8 @@ python3 -m benchmarks.benchmark_rmsnorm
 - `gpu_kernel_lab/`: Public Python APIs.
 - `benchmarks/`: Benchmark utilities and workload definitions.
 - `tests/`: Correctness validation.
-- `profiling/`: Performance profiling and analysis.
-- `results/`: GPU validation and benchmark results.
+- `profiling/`: GPU profiling workloads.
+- `results/`: GPU validation, benchmark, and profiling workload results.
 - `docs/`: Technical notes and optimization reports.
 
 ## Project Status
@@ -186,7 +217,9 @@ python3 -m benchmarks.benchmark_rmsnorm
 - [x] Softmax implementation and GPU validation
 - [x] RMSNorm implementation and GPU validation
 - [x] Cross-backend performance benchmarking
-- [ ] Detailed GPU profiling and hardware-level analysis
+- [x] Profiling workload development and GPU validation
+- [x] Benchmark-based performance analysis
+- [ ] Hardware performance counter collection and analysis
 
 ## References
 
