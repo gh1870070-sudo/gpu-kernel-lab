@@ -1,33 +1,30 @@
 # GPU Kernel Lab
 
-A GPU kernel optimization lab focused on CUDA, Triton, and TileLang, featuring systematic performance optimization, correctness validation, and reproducible benchmarks for modern AI workloads.
+A GPU kernel optimization lab focused on CUDA, Triton, and TileLang, featuring systematic optimization, correctness validation, and reproducible benchmarks for representative AI operators.
 
 ## Overview
 
-GPU Kernel Lab is an experimental project exploring the design, implementation, and optimization of high-performance GPU kernels.
+GPU Kernel Lab explores the implementation and optimization of GEMM, Softmax, and RMSNorm across multiple GPU programming backends.
 
-The project aims to bridge low-level CUDA programming and high-level GPU programming abstractions by implementing and comparing representative operators across multiple backends.
-
-The primary focus is GEMM optimization, including memory access patterns, hierarchical tiling, data reuse, Tensor Core acceleration, and shape-aware performance tuning.
+The project focuses on memory access optimization, hierarchical tiling, parallel reduction, warp-level communication, vectorized memory access, and kernel fusion.
 
 ## Project Goals
 
-* Develop GPU kernels from baseline implementations to optimized versions.
-* Explore GPU memory hierarchy, parallel execution, and hardware-specific optimization techniques.
-* Compare CUDA, Triton, and TileLang implementations.
-* Establish reproducible correctness tests and performance benchmarks.
-* Analyze GPU kernel performance using profiling tools and hardware metrics.
-* Investigate representative LLM inference workloads.
+- Develop GPU kernels from baseline implementations to optimized versions.
+- Explore GPU memory hierarchy and parallel execution.
+- Compare CUDA, Triton, and TileLang implementations.
+- Establish reproducible correctness tests and performance benchmarks.
+- Investigate GPU performance through profiling and hardware metrics.
 
 ## Implementations
 
 | Operator | CUDA | Triton | TileLang |
 |---|---|---|---|
 | GEMM | V01-V04 | Implemented | Implemented |
-| Softmax | V01-V03 | Implemented | Optional |
-| RMSNorm | Planned | Planned | Optional |
+| Softmax | V01-V03 | Implemented | Not implemented |
+| RMSNorm | V01-V02 | Implemented | Not implemented |
 
-## GEMM Optimization Roadmap
+## GEMM Optimization
 
 - [x] V01: Naive GEMM
 - [x] V02: Shared memory tiling
@@ -59,24 +56,27 @@ Detailed results:
 - [x] V01: Naive CUDA implementation
 - [x] V02: Block reduction
 - [x] V03: Warp reduction
-- [x] Triton fused softmax
+- [x] Triton fused Softmax
 - [x] GPU correctness validation
-- [x] Performance benchmarking
+- [x] Cross-backend benchmarking
 
-The Softmax implementation uses numerically stable row-wise normalization with FP32 inputs and outputs.
+The Softmax implementations use maximum subtraction for numerically stable row-wise FP32 normalization.
 
 ### Softmax Performance
 
-Softmax implementations were evaluated on an NVIDIA GeForce RTX 5090 using FP32 inputs.
+Measured on an NVIDIA GeForce RTX 5090 using FP32 inputs.
 
 - Correctness tests: 68 passed
 - Benchmark configurations: 7
 - Benchmark measurements: 35
-- Maximum CUDA speedup over V01: 67.29x
-- Maximum Triton speedup over V01: 35.71x
-- Peak CUDA effective bandwidth: 3769.145 GB/s
 
-All speedups are measured relative to CUDA V01.
+| Backend | Peak Effective Bandwidth (GB/s) | Max Speedup vs V01 |
+|---|---:|---:|
+| CUDA V02 | 3594.091 | 66.74x |
+| CUDA V03 | 3769.145 | 67.29x |
+| Triton | 1459.193 | 35.71x |
+
+Representative speedups relative to CUDA V01:
 
 | Shape | PyTorch | CUDA V02 | CUDA V03 | Triton |
 |---|---:|---:|---:|---:|
@@ -87,13 +87,59 @@ All speedups are measured relative to CUDA V01.
 
 CUDA V03 achieved the lowest measured latency among the custom implementations across all seven benchmark configurations.
 
-The reported bandwidth is effective bandwidth, not measured physical DRAM bandwidth.
+Detailed results:
+
+- [Softmax Optimization](docs/softmax_optimization.md)
+- [Benchmark Results](results/softmax_benchmark.txt)
+- [Correctness Tests](results/softmax_tests.txt)
+
+## RMSNorm Optimization
+
+- [x] V01: CUDA block reduction
+- [x] V02: CUDA vectorized warp reduction
+- [x] Triton fused RMSNorm
+- [x] GPU correctness validation
+- [x] Cross-backend benchmarking
+
+The RMSNorm implementations perform row-wise FP32 normalization with a shared weight vector and explore parallel reduction, vectorized memory access, and kernel fusion.
+
+### RMSNorm Performance
+
+Measured on an NVIDIA GeForce RTX 4090 using FP32 inputs.
+
+- Correctness tests: 81 passed
+- Benchmark configurations: 7
+- Benchmark measurements: 28
+
+| Backend | Peak Effective Bandwidth (GB/s) | Max Speedup vs V01 |
+|---|---:|---:|
+| CUDA V01 | 2560.313 | 1.00x |
+| CUDA V02 | 2743.503 | 1.07x |
+| Triton | 1085.334 | 0.50x |
+
+Representative speedups relative to CUDA V01:
+
+| Shape | PyTorch | CUDA V02 | Triton |
+|---|---:|---:|---:|
+| 1024 × 768 | 0.09x | 1.00x | 0.13x |
+| 1024 × 1024 | 0.10x | 1.01x | 0.23x |
+| 4096 × 1024 | 0.31x | 1.07x | 0.42x |
+| 1024 × 4096 | 0.36x | 1.05x | 0.50x |
+
+CUDA V02 matched or improved upon V01 across all tested shapes and achieved up to 10.73x speedup over the measured PyTorch baseline.
 
 Detailed results:
 
-- [Softmax optimization report](docs/softmax_optimization.md)
-- [Benchmark results](results/softmax_benchmark.txt)
-- [Correctness tests](results/softmax_tests.txt)
+- [RMSNorm Optimization](docs/rmsnorm_optimization.md)
+- [Benchmark Results](results/rmsnorm_benchmark.txt)
+- [Correctness Tests](results/rmsnorm_tests.txt)
+- [Testing Environment](results/rmsnorm_env.txt)
+
+## Performance Methodology
+
+Benchmarks measure latency using CUDA events with warmup iterations and repeated measurements. GEMM performance is reported in TFLOPS, while Softmax and RMSNorm use effective bandwidth in GB/s.
+
+Effective bandwidth is a logical throughput metric rather than a direct measurement of physical DRAM traffic. Results depend on hardware, software versions, input shapes, caching, and benchmark methodology.
 
 ## Quick Start
 
@@ -104,57 +150,52 @@ Requirements:
 - CUDA-enabled PyTorch
 - Ninja
 - Pytest
-- Compatible Triton and TileLang installations for cross-backend GEMM evaluation
+- Compatible Triton installation
+- TileLang for cross-backend GEMM evaluation
 
-Run GEMM correctness tests:
+Run correctness tests:
 
 ```bash
 python3 -m pytest tests/test_gemm.py -v
+python3 -m pytest tests/test_softmax.py -v
+python3 -m pytest tests/test_rmsnorm.py -v
 ```
 
-Run GEMM benchmarks:
+Run performance benchmarks:
 
 ```bash
 python3 -m benchmarks.benchmark_gemm
-```
-
-Run Softmax correctness tests:
-
-```bash
-python3 -m pytest tests/test_softmax.py -v
-```
-
-Run Softmax benchmarks:
-
-```bash
 python3 -m benchmarks.benchmark_softmax
+python3 -m benchmarks.benchmark_rmsnorm
 ```
 
 ## Repository Organization
 
-* `kernels/`: GPU kernel implementations.
-* `bindings/`: Python and C++ integration.
-* `benchmarks/`: Benchmark utilities and workload definitions.
-* `tests/`: Correctness validation.
-* `profiling/`: Performance profiling scripts and analysis.
-* `results/`: Reproducible benchmark results.
-* `docs/`: Technical notes and optimization reports.
+- `kernels/`: CUDA, Triton, and TileLang implementations.
+- `bindings/`: C++ extension bindings.
+- `gpu_kernel_lab/`: Public Python APIs.
+- `benchmarks/`: Benchmark utilities and workload definitions.
+- `tests/`: Correctness validation.
+- `profiling/`: Performance profiling and analysis.
+- `results/`: GPU validation and benchmark results.
+- `docs/`: Technical notes and optimization reports.
 
 ## Project Status
 
-GEMM development and cross-backend benchmarking are complete.
-
-Softmax optimization is complete.
+- [x] GEMM implementation and GPU validation
+- [x] Softmax implementation and GPU validation
+- [x] RMSNorm implementation and GPU validation
+- [x] Cross-backend performance benchmarking
+- [ ] Detailed GPU profiling and hardware-level analysis
 
 ## References
 
-* [NVIDIA CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)
-* [NVIDIA Nsight Compute](https://docs.nvidia.com/nsight-compute/)
-* [Triton](https://github.com/triton-lang/triton)
-* [TileLang](https://github.com/tile-ai/tilelang)
-* [NVIDIA CUTLASS](https://github.com/NVIDIA/cutlass)
+- [NVIDIA CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)
+- [NVIDIA Nsight Compute](https://docs.nvidia.com/nsight-compute/)
+- [Triton](https://github.com/triton-lang/triton)
+- [TileLang](https://github.com/tile-ai/tilelang)
+- [NVIDIA CUTLASS](https://github.com/NVIDIA/cutlass)
 
 ## License
 
 This project is licensed under the MIT License. Third-party code remains subject to its respective licenses.
-
