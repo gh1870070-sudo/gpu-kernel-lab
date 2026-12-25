@@ -1,0 +1,24 @@
+GPU: NVIDIA GeForce RTX 4090
+Operator: gemm
+Version: v01
+Output shape: (2048, 2048)
+GPU: NVIDIA GeForce RTX 4090
+Operator: gemm
+Version: v03
+Output shape: (2048, 2048)
+GPU: NVIDIA GeForce RTX 4090
+Operator: softmax
+Version: v01
+Output shape: (1024, 4096)
+GPU: NVIDIA GeForce RTX 4090
+Operator: softmax
+Version: v03
+Output shape: (1024, 4096)
+GPU: NVIDIA GeForce RTX 4090
+Operator: rmsnorm
+Version: v01
+Output shape: (4096, 1024)
+GPU: NVIDIA GeForce RTX 4090
+Operator: rmsnorm
+Version: v02
+Output shape: (4096, 1024)
