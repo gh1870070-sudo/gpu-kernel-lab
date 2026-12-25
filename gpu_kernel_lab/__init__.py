@@ -16,6 +16,10 @@ from .softmax import (
     softmax_triton,
 )
 
+from .rmsnorm import (
+    rmsnorm_block_reduction,
+)
+
 __all__ = [
     "gemm_naive",
     "gemm_tiled",
@@ -27,4 +31,5 @@ __all__ = [
     "softmax_block_reduction",
     "softmax_warp_reduction",
     "softmax_triton",
+    "rmsnorm_block_reduction",
 ]

@@ -95,6 +95,20 @@ Detailed results:
 - [Benchmark results](results/softmax_benchmark.txt)
 - [Correctness tests](results/softmax_tests.txt)
 
+## RMSNorm Optimization
+
+Row-wise FP32 Root Mean Square Layer Normalization on NVIDIA GPUs.
+
+The implementation explores parallel reduction, vectorized memory access, and kernel fusion.
+
+| Version | Implementation | Status |
+|---|---|---|
+| V01 | CUDA Block Reduction | Implemented |
+| V02 | CUDA Vectorized Warp Reduction | Planned |
+| Triton | Fused RMSNorm | Planned |
+
+See [RMSNorm optimization notes](docs/rmsnorm_optimization.md).
+
 ## Quick Start
 
 Requirements:
