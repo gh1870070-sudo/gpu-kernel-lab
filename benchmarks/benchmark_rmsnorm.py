@@ -1,7 +1,8 @@
 import torch
 import torch.nn.functional as F
+import triton
 
-from gpu_kernel_lab import rmsnorm_block_reduction, rmsnorm_vectorized
+from gpu_kernel_lab import rmsnorm_block_reduction, rmsnorm_vectorized, rmsnorm_triton
 from .utils import benchmark
 
 
@@ -25,6 +26,7 @@ def main():
     print("GPU:", torch.cuda.get_device_name(0))
     print("PyTorch:", torch.__version__)
     print("CUDA:", torch.version.cuda)
+    print("Triton:", triton.__version__)
     print("Epsilon:", EPS)
     print("Warmup=10, iters=20, repeats=5")
 
@@ -36,6 +38,9 @@ def main():
             X, W, EPS
         ),
         "V02": lambda X, W: rmsnorm_vectorized(
+            X, W, EPS
+        ),
+        "Triton": lambda X, W: rmsnorm_triton(
             X, W, EPS
         ),
     }

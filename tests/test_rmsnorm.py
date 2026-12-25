@@ -2,7 +2,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from gpu_kernel_lab import rmsnorm_block_reduction, rmsnorm_vectorized
+from gpu_kernel_lab import rmsnorm_block_reduction, rmsnorm_vectorized, rmsnorm_triton
 
 
 requires_cuda = pytest.mark.skipif(
@@ -12,8 +12,8 @@ requires_cuda = pytest.mark.skipif(
 
 
 @pytest.fixture(
-    params=[rmsnorm_block_reduction, rms_vectorized],
-    ids=["v01", "v02"],
+    params=[rmsnorm_block_reduction, rms_vectorized, rms_triton],
+    ids=["v01", "v02", "triton"],
 )
 def rmsnorm(request):
     return request.param

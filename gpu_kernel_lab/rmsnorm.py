@@ -29,9 +29,7 @@ def _load_extension():
 
 def _run_rmsnorm(X, W, eps, name):
     if not X.is_cuda or not W.is_cuda:
-        raise ValueError(
-            "Inputs must be CUDA tensors"
-        )
+        raise ValueError("Inputs must be CUDA tensors")
 
     extension = _load_extension()
 
@@ -40,3 +38,14 @@ def _run_rmsnorm(X, W, eps, name):
 
 def rmsnorm_block_reduction(X, W, eps=1e-6):
     return _run_rmsnorm(X, W, eps, "rmsnorm_block_reduction")
+
+def rmsnorm_vectorized(X, W, eps=1e-6):
+    return _run_rmsnorm(X, W, eps, "rmsnorm_vectorized")
+
+def rmsnorm_triton(X, W, eps=1e-6):
+    if not X.is_cuda or not W.is_cuda:
+        raise ValueError("Inputs must be CUDA tensors")
+
+    from kernels.triton.rmsnorm import launch_rmsnorm_triton
+
+    return launch_rmsnorm_triton(X, W, eps)
