@@ -15,7 +15,7 @@ The operator takes a contiguous two-dimensional FP32 matrix and normalizes each 
 | V03 | Warp reduction | Validated |
 | Triton | Fused softmax | Validated |
 
-## V01: Naive Softmax
+## V01 - Naive Softmax
 
 Each CUDA thread processes one complete row.
 
@@ -46,7 +46,7 @@ The row maximum is subtracted before computing the exponentials to improve numer
 These limitations motivate subsequent block-level and warp-level reduction implementations.
 
 
-## V02: Block Reduction Softmax
+## V02 - Block Reduction Softmax
 
 Each CUDA thread block processes one complete row.
 
@@ -81,7 +81,7 @@ Compared with V01, this implementation:
 These limitations motivate further optimization using warp shuffle instructions.
 
 
-## V03: Warp Reduction Softmax
+## V03 - Warp Reduction Softmax
 
 This implementation uses hierarchical reduction to reduce shared memory communication and block-level synchronization.
 
@@ -105,18 +105,16 @@ Compared with V02, this implementation:
 
 - Uses register-level data exchange within warps.
 - Reduces shared memory communication.
-- Reduces the number of block synchronization
-  points from 17 to 4.
+- Reduces the number of block synchronization points from 17 to 4.
 - Preserves coalesced global memory access.
 
 ### Limitations
 
 - Repeated reads of input elements.
 - Repeated exponential computation.
-- Limited GPU utilization for matrices
-  with very few rows.
+- Limited GPU utilization for matrices with very few rows.
 
-## Triton — Fused Softmax
+## Triton - Fused Softmax
 
 Each Triton program processes one input row.
 
@@ -222,16 +220,11 @@ All four Softmax implementations successfully passed correctness validation.
 
 The experiments demonstrate that:
 
-- Parallel reduction provides substantial
-  acceleration over sequential row processing.
-- Warp-level reduction can further improve
-  optimized CUDA implementations.
-- Triton simplifies the implementation of
-  fused reduction-based operators.
-- Kernel fusion alone does not guarantee
-  higher performance than optimized CUDA.
-- Performance depends on input shape,
-  launch configuration, and execution overhead.
+- Parallel reduction provides substantial acceleration over sequential row processing.
+- Warp-level reduction can further improve optimized CUDA implementations.
+- Triton simplifies the implementation of fused reduction-based operators.
+- Kernel fusion alone does not guarantee higher performance than optimized CUDA.
+- Performance depends on input shape, launch configuration, and execution overhead.
 
 The final Softmax module contains three CUDA implementations and one Triton implementation, with reproducible GPU validation and benchmark results.
 

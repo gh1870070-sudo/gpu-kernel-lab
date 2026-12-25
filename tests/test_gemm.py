@@ -30,7 +30,7 @@ def gemm(request):
         (256, 256, 256),
     ],
 )
-def test_gemm_naive_correctness(gemm, M, N, K):
+def test_gemm_correctness(gemm, M, N, K):
     generator = torch.Generator().manual_seed(42)
 
     A_cpu = torch.randn(
@@ -53,7 +53,7 @@ def test_gemm_naive_correctness(gemm, M, N, K):
         A_cpu.double() @ B_cpu.double()
     ).float()
 
-    actual = gemm_naive(A, B)
+    actual = gemm(A, B)
 
     assert actual.shape == (M, N)
     assert actual.dtype == torch.float32
@@ -68,7 +68,7 @@ def test_gemm_naive_correctness(gemm, M, N, K):
 
 
 @requires_cuda
-def test_gemm_naive_known_values(gemm):
+def test_gemm_known_values(gemm):
     A = torch.tensor(
         [[1.0, 2.0], [3.0, 4.0]],
         device="cuda",
@@ -84,13 +84,13 @@ def test_gemm_naive_known_values(gemm):
         device="cuda",
     )
 
-    actual = gemm_naive(A, B)
+    actual = gemm(A, B)
 
     torch.testing.assert_close(actual, expected)
 
 
 @requires_cuda
-def test_gemm_naive_zero_values(gemm):
+def test_gemm_zero_values(gemm):
     A = torch.zeros(
         (32, 64),
         device="cuda",
@@ -103,13 +103,13 @@ def test_gemm_naive_zero_values(gemm):
         dtype=torch.float32,
     )
 
-    actual = gemm_naive(A, B)
+    actual = gemm(A, B)
     expected = torch.zeros_like(actual)
 
     torch.testing.assert_close(actual, expected)
 
 
-def test_gemm_naive_rejects_cpu_inputs(gemm):
+def test_gemm_rejects_cpu_inputs(gemm):
     A = torch.randn(4, 4)
     B = torch.randn(4, 4)
 
@@ -128,7 +128,7 @@ def test_gemm_naive_rejects_cpu_inputs(gemm):
         ("empty", "positive"),
     ],
 )
-def test_gemm_naive_invalid_inputs(gemm, case, error_message):
+def test_gemm_invalid_inputs(gemm, case, error_message):
     A = torch.ones(
         (5, 7),
         device="cuda",

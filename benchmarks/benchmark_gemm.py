@@ -26,17 +26,17 @@ def main():
     print("PyTorch:", torch.__version__)
     print("CUDA:", torch.version.cuda)
     print("Triton:", triton.__version__)
-    print("Tilelang:", tilelang.__version__)
+    print("TileLang:", tilelang.__version__)
     print("Warmup=10, iters=20, repeats=5")
 
     ops = {
         "PyTorch": torch.mm,
         "V01": gemm_naive,
         "V02": gemm_tiled,
-        "v03": gemm_register_tiled,
-        "v04": gemm_warp_tiled,
+        "V03": gemm_register_tiled,
+        "V04": gemm_warp_tiled,
         "Triton": gemm_triton,
-        "Tilelang", gemm_tilelang,
+        "TileLang": gemm_tilelang,
     }
 
     for M, N, K in SHAPES:

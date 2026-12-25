@@ -2,8 +2,7 @@
 
 ## V01 - Naive GEMM
 
-Each CUDA thread computes one element of the output
-matrix by iterating over the K dimension.
+Each CUDA thread computes one element of the output matrix by iterating over the K dimension.
 
 - Block size: 16 x 16
 - FP32 computation
@@ -13,24 +12,19 @@ This implementation serves as the performance baseline.
 
 ## V02 - Shared Memory Tiling
 
-Each thread block computes a 16 x 16 output tile.
-Threads cooperatively load tiles of A and B into shared
-memory and reuse them during computation.
+Each thread block computes a 16 x 16 output tile. Threads cooperatively load tiles of A and B into shared memory and reuse them during computation.
 
 - Tile size: 16 x 16
 - Cooperative data loading
 - Block-level synchronization
 - Zero padding for incomplete tiles
 
-The main goal is to reduce redundant global memory
-accesses through data reuse.
+The main goal is to reduce redundant global memory accesses through data reuse.
 
 
 ## V03 - Register Tiling
 
-Each thread block computes a 64 x 64 output tile.
-Each thread computes a 4 x 4 register tile using
-outer-product accumulation.
+Each thread block computes a 64 x 64 output tile. Each thread computes a 4 x 4 register tile using outer-product accumulation.
 
 - Block tile: 64 x 64
 - K tile: 16
@@ -39,22 +33,16 @@ outer-product accumulation.
 - Register-level data reuse
 - Loop unrolling
 
-This implementation improves data reuse between
-shared memory and registers while increasing
-instruction-level parallelism.
+This implementation improves data reuse between shared memory and registers while increasing instruction-level parallelism.
 
-The main trade-off is increased register usage.
-Performance depends on register pressure, occupancy,
-and matrix dimensions.
+The main trade-off is increased register usage. Performance depends on register pressure, occupancy, and matrix dimensions.
 
 
 ## V04 - Warp Tiling
 
-Each thread block computes a 32 x 32 output tile
-using four warps.
+Each thread block computes a 32 x 32 output tile using four warps.
 
-Each warp computes a 16 x 16 output tile, and each
-thread computes eight output elements.
+Each warp computes a 16 x 16 output tile, and each thread computes eight output elements.
 
 - Block tile: 32 x 32
 - Warp tile: 16 x 16
@@ -63,15 +51,12 @@ thread computes eight output elements.
 - Eight output elements per thread
 - FP32 computation and accumulation
 
-This implementation uses explicit warp and lane
-mapping to organize computation and reuse data
-in registers.
+This implementation uses explicit warp and lane mapping to organize computation and reuse data in registers.
 
 
 ## Triton GEMM
 
-This implementation uses Triton to express matrix
-multiplication at the block level.
+This implementation uses Triton to express matrix multiplication at the block level.
 
 - Block tile: 32 x 32
 - K tile: 32
@@ -80,21 +65,14 @@ multiplication at the block level.
 - Masked memory access for incomplete tiles
 - IEEE FP32 dot-product precision
 
-Unlike the CUDA implementations, thread mapping
-and low-level synchronization are managed by
-the Triton compiler.
+Unlike the CUDA implementations, thread mapping and low-level synchronization are managed by the Triton compiler.
 
-The goal is to compare CUDA and Triton in terms
-of implementation complexity and performance
-under the same numerical precision.
-
-GPU validation and benchmarking are pending.
+The goal is to compare CUDA and Triton in terms of implementation complexity and performance under the same numerical precision.
 
 
 ## TileLang GEMM
 
-This implementation expresses matrix multiplication
-using TileLang's tile-level programming model.
+This implementation expresses matrix multiplication using TileLang's tile-level programming model.
 
 - Block tile: 32 x 32
 - K tile: 32
@@ -103,18 +81,12 @@ using TileLang's tile-level programming model.
 - Register fragment accumulation
 - FP32 multiply-accumulate operations
 
-TileLang manages thread mapping, tiled data
-movement, and necessary synchronization.
+TileLang manages thread mapping, tiled data movement, and necessary synchronization.
 
-This implementation uses explicit FP32 arithmetic
-instead of mixed-precision tensor core operations
-to maintain a comparable numerical precision
-across CUDA, Triton, and TileLang.
-
-GPU validation and benchmarking are pending.
+This implementation uses explicit FP32 arithmetic instead of mixed-precision tensor core operations to maintain a comparable numerical precision across CUDA, Triton, and TileLang.
 
 
-## Performance
+## CUDA GEMM Evaluation
 
 ### Experimental Setup
 
@@ -143,17 +115,11 @@ All results are measured in TFLOPS.
 
 ### Observations
 
-- Shared memory tiling improves performance over
-  the naive implementation for most matrix shapes.
-- Register tiling achieves a maximum throughput
-  of 22.186 TFLOPS and a 4.12x speedup over V01.
-- Warp tiling performs better for some medium-sized
-  and irregular matrices.
-- Large block tiles are inefficient for matrices
-  with a small M dimension due to unused output
-  rows and redundant computation.
-- No single implementation is optimal for every
-  matrix shape.
+- Shared memory tiling improves performance over the naive implementation for most matrix shapes.
+- Register tiling achieves a maximum throughput of 22.186 TFLOPS and a 4.12x speedup over V01.
+- Warp tiling performs better for some medium-sized and irregular matrices.
+- Large block tiles are inefficient for matrices with a small M dimension due to unused output rows and redundant computation.
+- No single implementation is optimal for every matrix shape.
 
 The complete benchmark output is available in
 [results/gemm_benchmark.txt](../results/gemm_benchmark.txt).
@@ -175,8 +141,7 @@ The complete benchmark output is available in
 
 ### Implementation Comparison
 
-The GEMM implementations are evaluated under
-the same matrix shapes and benchmark settings.
+The GEMM implementations are evaluated under the same matrix shapes and benchmark settings.
 
 - CUDA V01: Naive GEMM
 - CUDA V02: Shared memory tiling
@@ -209,24 +174,17 @@ All results are reported in TFLOPS.
 - TileLang achieves a maximum throughput of
   22.386 TFLOPS and a 4.12x speedup over V01.
 
-- Triton is the fastest custom implementation
-  for five of the seven tested matrix shapes.
+- Triton is the fastest custom implementation for five of the seven tested matrix shapes.
 
-- TileLang achieves performance comparable
-  to CUDA register tiling on large matrices.
+- TileLang achieves performance comparable to CUDA register tiling on large matrices.
 
-- For small matrices, the benefits of block-level
-  computation may be limited by execution and
-  dispatch overheads.
+- For small matrices, the benefits of block-level computation may be limited by execution and dispatch overheads.
 
-- PyTorch remains faster than the custom
-  implementations for most tested shapes.
+- PyTorch remains faster than the custom implementations for most tested shapes.
 
-- No single implementation is optimal for
-  every matrix shape.
+- No single implementation is optimal for every matrix shape.
 
-These results reflect the current fixed tile
-configurations without autotuning.
+These results reflect the current fixed tile configurations without autotuning.
 
 ### Raw Results
 
